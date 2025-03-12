@@ -28,7 +28,7 @@ Fortunately, [Development Containers](https://containers.dev/) supports exactly 
 
 [Development Containers](https://containers.dev/) are supported by many popular IDEs (including [Visual Studio Code](https://code.visualstudio.com/docs/devcontainers/containers), [JetBrains IDEs](https://blog.jetbrains.com/idea/2024/07/using-dev-containers-in-jetbrains-ides-part-1/), [zed](https://zed.dev/docs/remote-development)). Part of the IDE runs locally and provides a local editing experience, while a small server part of the IDE runs inside a Docker container.
 
-**Benefits of Dev Containers**
+**Benefits of Dev Containers for k6 extension development**
 
 - Consistent, reproducible development environment.
 - Easy automated setup.
@@ -41,27 +41,36 @@ Fortunately, [Development Containers](https://containers.dev/) supports exactly 
 
 ### devcontainer.json
 
-A file named `.devcontainer/devcontainer.json` should be created in the k6 extension's git repository (contrary to its name, this is a JSONC file, meaning it can contain comments).
+A file named `.devcontainer/devcontainer.json` should be created in the k6 extension's git repository.
 
 ```json
 {
-  "name": "xk6-faker",
+  "name": "devcontainer-feature-demo-xk6",
   "image": "mcr.microsoft.com/devcontainers/base:1-bookworm",
+
   "features": {
     "ghcr.io/devcontainers/features/go:1": {
       "version": "1.23",
       "golangciLintVersion": "1.63.4"
     },
-    "ghcr.io/grafana/devcontainer-features/xk6:1": { "version": "0.14.0" }
+    "ghcr.io/grafana/devcontainer-features/xk6:1": { "version": "0.14.0" },
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" }
   }
 }
 ```
 
-The above example is a simplified version of the [`devcontainer.json`](https://github.com/grafana/xk6-faker/blob/v0.4.2/.devcontainer/devcontainer.json) found in the [grafana/xk6-faker](https://github.com/grafana/xk6-faker) k6 extension repository (removed parts not relevant to the minimal setup)
+The above example is a [`devcontainer.json`](https://github.com/grafana/devcontainer-feature-demo-xk6/blob/v0.1.0/.devcontainer/devcontainer.json) found in the [grafana/devcontainer-feature-demo-xk6](https://github.com/grafana/devcontainer-feature-demo-xk6) repository.
+
+This is a relatively minimal Dev Container configuration for developing k6 extensions. In addition to the container name and the Debian base image reference, it only contains the following Dev Container feature references:
+
+- **go** the latest `1.23.x` version of the go toolkit with `golangci-lint` version `1.63.4`.
+- **xk6** the `xk6` tool version `0.14.0`.
+- **node** Node.js version `22` for generating documentation with [TypeDoc](https://typedoc.org/).
+
 
 ### GitHub Codespaces
 
-The easiest way to try out k6 extension development in Dev Containers is to [fork the grafana/xk6-faker](https://github.com/grafana/xk6-faker/fork) repository (as a contributor would do). After the fork, [a codespace should be created](https://docs.github.com/en/codespaces/developing-in-a-codespace/creating-a-codespace-for-a-repository).
+The easiest way to try out k6 extension development in Dev Containers is to [fork the grafana/devcontainer-feature-demo-xk6](https://github.com/grafana/devcontainer-feature-demo-xk6/fork) repository (as a contributor would do). After the fork, [a codespace should be created](https://docs.github.com/en/codespaces/developing-in-a-codespace/creating-a-codespace-for-a-repository).
 
 Codespace only needs to be created the first time, which is a bit time consuming. [Opening an existing codespace](https://docs.github.com/en/codespaces/developing-in-a-codespace/opening-an-existing-codespace) is much faster.
 
@@ -77,7 +86,7 @@ xk6 run script.js
 
 Developing k6 extensions is convenient in the Visual Studio Code using the [Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers).
 
-When opening the extension's working directory, Visual Studio Code automatically detects the Dev Containers configuration and offers to open the project in a Dev Container. Accepting this, it opens the project in Dev Containers and rebuilds the container image if necessary.
+The easiest way to try out k6 extension development in Visual Studio Code is to [fork the grafana/devcontainer-feature-demo-xk6](https://github.com/grafana/devcontainer-feature-demo-xk6/fork) repository (as a contributor would do). After forking, clone the repository and open it with Visual Studio Code. When opening the extension's working directory, Visual Studio Code automatically detects the Dev Containers configuration and offers to open the project in a Dev Container. Accepting this, it opens the project in Dev Containers and rebuilds the container image if necessary.
 
 The development environment defined in `devcontainer.json` will be automatically available. Just type in the terminal window:
 
@@ -91,36 +100,11 @@ In addition to GitHub Codespace and Visual Studio Code, several [other tools sup
 
 ## Customization
 
-It is possible to customize the tools that provide Dev Containers. The following example is taken from the [`devcontainer.json`](https://github.com/grafana/xk6-faker/blob/v0.4.2/.devcontainer/devcontainer.json) file of the [grafana/xk6-faker](https://github.com/grafana/xk6-faker) k6 extension and demonstrates the customization of Visual Studio Code.
-
-```json
-{
-  "customizations": {
-    "vscode": {
-      "settings": {
-        "go.lintTool": "golangci-lint",
-        "go.lintFlags": ["--fast"]
-      },
-      "extensions": [
-        "EditorConfig.EditorConfig"
-      ]
-    }
-  }
-}
-```
-
-This will cause the [EditorConfig](https://marketplace.visualstudio.com/items?itemName=EditorConfig.EditorConfig) extension to be installed in every developer's Visual Studio Code if they open the project in Dev Container. In addition, [golangci-lint](https://github.com/golangci/golangci-lint) will be set as the linter tool with the `--fast` flag.
-
+[[CustomizationCustomization]] of the Dev Container provider is possible using the `customization` property in the `.devcontainer/devcontainer.json` configuration file.
 
 ## Personalization
 
-In U*nix-derived operating systems, program configurations are often stored in files with names starting with the dot character, so configuration files are often called [dotfiles](https://dotfiles.github.io).
-
-It is common practice to store dotfiles in a git repository using a dotfiles manager tool (like [chezmoi](https://www.chezmoi.io/)). Dotfiles can be cloned from the git repository to a new environment at any time.
-
-The dotfiles repository can be specified in the [GitHub Codespaces user settings](https://docs.github.com/en/codespaces/setting-your-user-preferences/personalizing-github-codespaces-for-your-account#dotfiles). Dotfiles repository [can also be configured in the Visual Studio Code](https://code.visualstudio.com/docs/devcontainers/containers#_personalizing-with-dotfile-repositories) settings.
-
-The dotfiles support ensures that the developer can work comfortably in the container with personalized settings.
+Developers usually personalize their development environment. Dev Containers manager tools support automatic [[personalization|Personalization]] using dotfiles git repositories.
 
 ## Real-world setup
 
