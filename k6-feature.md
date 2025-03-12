@@ -45,7 +45,7 @@ k6 run script.js
 
 ## Customization
 
-[[CustomizationCustomization]] of the Dev Container provider is possible using the `customization` property in the `.devcontainer/devcontainer.json` configuration file.
+[[Customization|Customization]] of the Dev Container provider is possible using the `customization` property in the `.devcontainer/devcontainer.json` configuration file.
 
 ## Personalization
 
