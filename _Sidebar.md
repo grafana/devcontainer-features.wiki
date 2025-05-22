@@ -1,9 +1,3 @@
 ### [[Home|Home]]
 
-### Features
-  - [[k6 feature|k6 feature]]
-  - [[xk6 feature|xk6 feature]]
-
-### Configure
-  - [[Customization|Customization]]
-  - [[Personalization|Personalization]]
+### [[Development Containers and k6|Development Containers and k6]]
